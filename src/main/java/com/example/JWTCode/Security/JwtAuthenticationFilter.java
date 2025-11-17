@@ -28,6 +28,7 @@ request as authenticated.
 */
 
 
+
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter
 
@@ -71,7 +72,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter
 
         String requestHeader = request.getHeader("Authorization");
         //Bearer 2352345235sdfrsfgsdfsdf
-        logger.info(" Header :  {}", requestHeader);
+        logger.info(" Header :  {}", requestHeader, request.getRequestURL());
         String username = null; // username will extracted from token
         String token = null; //2352345235sdfrsfgsdfsdf
 
@@ -113,14 +114,24 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter
         {
 
 
-            //fetch user detail from username
+            //fetch user detail from DB as of now it is static
             UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
+
+
+
             Boolean validateToken = this.jwtHelper.validateToken(token, userDetails);
             if (validateToken) {
 
-                //set the authentication
+                //Creates an Authentication object whose principal is the loaded userDetails,
+                //no credentials (`null`) and the user's granted authorities (roles/permissions).
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+
+                //Attaches request metadata (remote address, session id, etc.)
+                //to the Authentication so downstream code/logging can access request context.
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+
+                //Stores the Authentication in the thread‑local Spring Security context
+                //so the request is treated as authenticated for authorization checks.
                 SecurityContextHolder.getContext().setAuthentication(authentication);
 
 
